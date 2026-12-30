@@ -19,8 +19,9 @@ def git_for(project):
                GIT_AUTHOR_DATE="2025-01-01T00:00:00Z", GIT_COMMITTER_DATE="2025-01-01T00:00:00Z")
 
     def git(*args):
-        subprocess.run(["git", "-c", "user.name=Example", "-c", "user.email=test@example.org",
-                        "-c", "core.autocrlf=false", *args], cwd=project, check=True, env=env)
+        command = ["git", "-c", "user.name=Example", "-c", "user.email=test@example.org",
+                   "-c", "core.autocrlf=false", *args]
+        return subprocess.check_output(command, cwd=project, env=env)
 
     return git
 

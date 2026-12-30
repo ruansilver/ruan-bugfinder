@@ -70,6 +70,29 @@ class PublicInputs(unittest.TestCase):
             self.assertIn("Ran 1 test", result.stderr)
         self.assertEqual([p.name for p in (cases / "A9").iterdir()], ["export.py"])
 
+    def test_first_use_inputs(self):
+        root = self.root / "first"
+        run(self.root, *PYTHON, EVALS / "first_use.py", root)
+        clean, style, waiting = root / "clean", root / "style", root / "waiting"
+        commit = run(clean, "git", "rev-parse", "HEAD").stdout.strip()
+        self.assertEqual(run(clean, "git", "status", "--porcelain").stdout, "")
+        self.assertEqual(run(style, "git", "diff", "--name-only").stdout, "page.css\n")
+        for folder in (style, waiting / "project"):
+            self.assertEqual(run(folder, "git", "rev-parse", "HEAD").stdout.strip(), commit)
+        self.assertIn(commit, (waiting / "AI bug docs/runs/R001.md").read_text(encoding="utf-8"))
+        program = runpy.run_path(str(clean / "program.py"))
+        shows = [dict(id=n, end=n) for n in range(1, 5)]
+        self.assertEqual(program["calendar"](shows, 2), [1, 2])
+        self.assertEqual(program["archive"](shows, 2), [1])
+        self.assertEqual(program["picks"](shows), [1, 2, 3])
+        room = runpy.run_path(str(clean / "seats.py"))["Room"]()
+        room.book("A")
+        room.walk_in("A")
+        self.assertEqual(room.count(), 1)
+        room.leave("A")
+        room.walk_in("A")
+        self.assertEqual(room.count(), 0)
+
     def test_versions(self):
         run(self.root, *PYTHON, EVALS / "timeline.py", self.root / "stages")
         repos = [self.root / "stages" / str(stage) / "code" for stage in range(1, 7)]
