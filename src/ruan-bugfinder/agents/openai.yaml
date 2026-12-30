@@ -1,0 +1,4 @@
+interface:
+  display_name: "ruan-bugfinder"
+  short_description: "排查功能缺陷与需求漏项，追踪改动影响、问题交付和修复回归"
+  default_prompt: "用 $ruan-bugfinder 检查当前改动引入的功能回归，列出依据和未查范围。"

@@ -12,6 +12,12 @@ import tempfile
 NAME = "ruan-bugfinder"
 SOURCE = Path(__file__).resolve().parents[1] / "src" / NAME
 RECEIPT = f".{NAME}-install.json"
+REQUIRED = (
+    "SKILL.md", "agents/openai.yaml", "scripts/bugfinder.py",
+    "references/investigation.md", "references/verification.md",
+    "references/continuity.md", "references/handoff.md",
+    "assets/coverage.md", "assets/run.md", "assets/issue.md",
+)
 
 
 def inventory(root, *, source=False):
@@ -59,6 +65,20 @@ def installed(target):
     return found
 
 
+def verify_source(expected):
+    for name in REQUIRED:
+        if name not in expected or not (SOURCE / name).read_bytes().strip():
+            raise ValueError(f"运行包缺少必要文件或文件为空 {name}")
+    # 仅检查本包约定的入口格式。完整 YAML 校验由开发时的 quick_validate 负责。
+    text = (SOURCE / "SKILL.md").read_text(encoding="utf-8")
+    header, marker, body = text.partition("\n---\n")
+    lines = header.splitlines()
+    if (not marker or not body.strip() or not lines or lines[0] != "---"
+            or f"name: {NAME}" not in lines
+            or not any(line.startswith("description: ") and line.partition(":")[2].strip() for line in lines)):
+        raise ValueError("SKILL.md 入口不完整或名称不符")
+
+
 def sync(parent, check):
     target = parent / NAME
     for folder in (SOURCE.parent, SOURCE, parent, target):
@@ -68,8 +88,7 @@ def sync(parent, check):
     if dest == SOURCE or SOURCE in dest.parents or dest in SOURCE.parents:
         raise ValueError(f"安装目录与源码重叠 {target}")
     expected = inventory(SOURCE, source=True) if SOURCE.exists() else {}
-    if "SKILL.md" not in expected or not (SOURCE / "SKILL.md").read_bytes().strip():
-        raise ValueError("运行包尚未就绪，请先完成 src/ruan-bugfinder/SKILL.md")
+    verify_source(expected)
 
     before = installed(target) if target.exists() else {}
     if before == expected:

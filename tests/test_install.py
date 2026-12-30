@@ -37,6 +37,8 @@ class InstallTests(unittest.TestCase):
         self.target = self.skills / NAME
 
     def fixture(self):
+        for name in runpy.run_path(str(INSTALL))["REQUIRED"]:
+            put(self.source / name, "模拟运行文件")
         put(self.source / "SKILL.md", f"---\nname: {NAME}\ndescription: fixture\n---\n示例")
         put(self.source / "references/流程.md", "第一版")
 
@@ -55,6 +57,16 @@ class InstallTests(unittest.TestCase):
         self.invoke("--check", error="SKILL.md")
         self.invoke(error="SKILL.md")
         self.assertFalse(self.skills.exists())
+
+    def test_empty_or_truncated_entry_cannot_replace_previous_install(self):
+        self.fixture()
+        self.invoke()
+        before = snapshot(self.skills)
+        for broken in ("  ", "---\nname: ruan-bugfinder\n", "---\nname: wrong\n---\nBody"):
+            with self.subTest(entry=broken):
+                put(self.source / "SKILL.md", broken)
+                self.invoke(error="SKILL.md")
+                self.assertEqual(snapshot(self.skills), before)
 
     def test_check_install_update_and_repeat(self):
         self.fixture()
