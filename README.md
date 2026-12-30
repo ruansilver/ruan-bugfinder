@@ -4,11 +4,15 @@
 
 **当前阶段为 v1.0.0 设计与开发准备。** 安装器和维护工作流可测试。产品入口由下一次实现会话创建，当前仓库尚不能用来实际排查项目。
 
+## 两份设计文档
+
+先读[《ruan-bugfinder 设计解决的问题》](design/ruan-bugfinder-设计解决的问题.md)里的库存回补案例，再按[《ruan-bugfinder 设计稿v1.0.0》](design/ruan-bugfinder-设计稿v1.0.0.md)实现。后者给出了排查路由、反证条件、覆盖地图、可交付问题单、断点恢复和十个验收场景。版本依据见 [1.0.0 版本页](design/versions/1.0.0.md)。
+
 ## 从哪里开始
 
 | 想做的事 | 入口 |
 | --- | --- |
-| 开发第一版 | 先读 [AGENTS.md](AGENTS.md) 和 [设计目录](design/)，再按首版实现提示推进 |
+| 开发第一版 | 在本仓新开会话，使用[首版开发提示词](prompts/首版开发.md) |
 | 反馈 Skill 的漏查、误报或使用问题 | 直接放进 [feedback/inbox/](feedback/inbox/)，在本仓运行 `$ruan-requirement-skills` |
 | 从已收集的需求迭代并推送 | 在同一工作副本新开会话，使用[迭代提示词](prompts/迭代与推送.md) |
 | 写测试或复核试跑结果 | [验收方法](evals/README.md) 与 [reports/](reports/) |
