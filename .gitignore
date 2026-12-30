@@ -1,0 +1,25 @@
+# 只提交反馈入口和说明。原件、分析、用户决定及真实试跑留在本机。
+/feedback/*
+!/feedback/README.md
+!/feedback/inbox/
+/feedback/inbox/*
+!/feedback/inbox/.gitkeep
+/design/history/
+/.work/
+/AI bug docs/
+/AI dev docs/
+/dist/
+/ai对话记录.md
+.env
+.env.*
+*.key
+*.pem
+*.log
+*.skill
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
